@@ -55,7 +55,7 @@ export class OrderService {
     // Apply loyalty discount
     if (pointsToRedeem && pointsToRedeem > 0) {
       const user = await storage.getUser(userId);
-      if (!user || user.pointsBalance < pointsToRedeem) {
+      if (!user || (user.pointsBalance ?? 0) < pointsToRedeem) {
         throw new Error("Insufficient points");
       }
       const discountAmount = pointsToRedeem / 10; // Example: 10 points = ₦1 discount

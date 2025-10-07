@@ -28,7 +28,7 @@ export const getGoogleAuthURL = () => {
 };
 
 export const getGoogleUserInfo = async (code: string): Promise<GoogleUserInfo> => {
-  const { tokens } = await client.getAccessToken(code);
+  const { tokens } = await client.getToken(code);
   client.setCredentials(tokens);
 
   const response = await client.request({

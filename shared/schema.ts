@@ -489,3 +489,4 @@ export type UserFavorite = typeof userFavorites.$inferSelect;
 export type WalletTransaction = typeof walletTransactions.$inferSelect;
 export type PointsHistory = typeof pointsHistory.$inferSelect;
 export type BusinessUser = typeof businessUsers.$inferSelect;
+export type BusinessAnalytics = typeof businessAnalytics.$inferSelect;

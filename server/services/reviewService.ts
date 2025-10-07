@@ -27,11 +27,10 @@ export class ReviewService {
       ...reviewData,
       userId,
       businessId: order.businessId,
-      isVerifiedPurchase: true,
     });
 
     // Award points for leaving a review
-    await storage.addPoints(userId, 25, "review_submitted", order.id);
+    await storage.addPoints(userId, 25, "review_submitted");
 
     // Notify business about new review
     const businessUsers = await storage.getBusinessUsers(order.businessId);
@@ -282,8 +281,16 @@ export class ReviewService {
     return [];
   }
 
-  private async updateReview(reviewId: string, updates: Partial<Review>): Promise<Review> {
+  public async updateReview(reviewId: string, updates: Partial<Review>): Promise<Review> {
     return await storage.updateReview(reviewId, updates);
+  }
+
+  async deleteReview(reviewId: string, userId: string): Promise<boolean> {
+    const review = await this.getReviewById(reviewId);
+    if (!review || review.userId !== userId) {
+      return false;
+    }
+    return await storage.deleteReview(reviewId);
   }
 
   async generateReviewInsights(businessId: string): Promise<any> {

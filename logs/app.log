@@ -987,3 +987,66 @@
 {"timestamp":"2025-09-17T15:12:00.293Z","level":"INFO","message":"API Request: GET /","metadata":{"method":"GET","path":"/","responseTime":18,"statusCode":200}}
 {"timestamp":"2025-09-17T15:12:00.883Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/docs/favicon-32x32.png"}}
 {"timestamp":"2025-09-17T15:12:00.888Z","level":"INFO","message":"API Request: GET /favicon-32x32.png","metadata":{"method":"GET","path":"/favicon-32x32.png","responseTime":6,"statusCode":304}}
+{"timestamp":"2025-09-18T08:24:51.484Z","level":"INFO","message":"Performance middleware configured"}
+{"timestamp":"2025-09-18T08:24:51.515Z","level":"INFO","message":"serving on port 5000"}
+{"timestamp":"2025-09-18T08:24:51.516Z","level":"INFO","message":"Looper server started on port 5000","metadata":{"environment":"development","port":5000,"timestamp":"2025-09-18T08:24:51.516Z"}}
+{"timestamp":"2025-09-18T09:46:53.985Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T09:46:54.022Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":55,"statusCode":200}}
+{"timestamp":"2025-09-18T09:46:54.024Z","level":"INFO","message":"GET /api/auth/google 200 in 24ms :: {\"authUrl\":\"https://accounts.google.com/o/o…"}
+{"timestamp":"2025-09-18T09:46:57.680Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T09:46:57.683Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":3,"statusCode":200}}
+{"timestamp":"2025-09-18T09:46:57.685Z","level":"INFO","message":"GET /api/auth/google 200 in 4ms :: {\"authUrl\":\"https://accounts.google.com/o/oa…"}
+{"timestamp":"2025-09-18T09:57:40.922Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T09:57:40.930Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":11,"statusCode":200}}
+{"timestamp":"2025-09-18T09:57:40.932Z","level":"INFO","message":"GET /api/auth/google 200 in 6ms :: {\"authUrl\":\"https://accounts.google.com/o/oa…"}
+{"timestamp":"2025-09-18T09:58:53.571Z","level":"INFO","message":"Performance middleware configured"}
+{"timestamp":"2025-09-18T09:58:53.592Z","level":"INFO","message":"serving on port 5000"}
+{"timestamp":"2025-09-18T09:58:53.593Z","level":"INFO","message":"Looper server started on port 5000","metadata":{"environment":"development","port":5000,"timestamp":"2025-09-18T09:58:53.593Z"}}
+{"timestamp":"2025-09-18T09:59:08.186Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T09:59:08.193Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":11,"statusCode":200}}
+{"timestamp":"2025-09-18T09:59:08.196Z","level":"INFO","message":"GET /api/auth/google 200 in 9ms :: {\"authUrl\":\"https://accounts.google.com/o/oa…"}
+{"timestamp":"2025-09-18T09:59:46.265Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T09:59:46.268Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":4,"statusCode":200}}
+{"timestamp":"2025-09-18T09:59:46.270Z","level":"INFO","message":"GET /api/auth/google 200 in 4ms :: {\"authUrl\":\"https://accounts.google.com/o/oa…"}
+{"timestamp":"2025-09-18T10:01:54.999Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T10:01:55.001Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":3,"statusCode":200}}
+{"timestamp":"2025-09-18T10:01:55.002Z","level":"INFO","message":"GET /api/auth/google 200 in 2ms :: {\"authUrl\":\"https://accounts.google.com/o/oa…"}
+{"timestamp":"2025-09-18T10:27:25.234Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T10:27:25.292Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":71,"statusCode":200}}
+{"timestamp":"2025-09-18T10:27:25.300Z","level":"INFO","message":"GET /api/auth/google 200 in 38ms :: {\"authUrl\":\"https://accounts.google.com/o/o…"}
+{"timestamp":"2025-09-18T10:30:59.312Z","level":"INFO","message":"Performance middleware configured"}
+{"timestamp":"2025-09-18T10:30:59.334Z","level":"INFO","message":"serving on port 5000"}
+{"timestamp":"2025-09-18T10:30:59.334Z","level":"INFO","message":"Looper server started on port 5000","metadata":{"environment":"development","port":5000,"timestamp":"2025-09-18T10:30:59.334Z"}}
+{"timestamp":"2025-09-18T10:31:11.868Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T10:31:11.876Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":12,"statusCode":200}}
+{"timestamp":"2025-09-18T10:31:11.878Z","level":"INFO","message":"GET /api/auth/google 200 in 9ms :: {\"authUrl\":\"https://accounts.google.com/o/oa…"}
+{"timestamp":"2025-09-18T10:48:44.488Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google/callback?code=4%2F0AVGzR1C9k4RinlYJJrKAgAOozGE3IVw3yJxNv-wr4PjOe-vvJWhDyuTnoxw4dJsgaEaxEg&scope=email+profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+openid&authuser=0&prompt=consent"}}
+{"timestamp":"2025-09-18T10:48:44.519Z","level":"INFO","message":"API Request: GET /api/auth/google/callback","metadata":{"method":"GET","path":"/api/auth/google/callback","responseTime":35,"statusCode":404}}
+{"timestamp":"2025-09-18T10:48:44.522Z","level":"INFO","message":"GET /api/auth/google/callback 404 in 19ms"}
+{"timestamp":"2025-09-18T10:48:47.205Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/favicon.ico"}}
+{"timestamp":"2025-09-18T10:48:47.209Z","level":"INFO","message":"API Request: GET /favicon.ico","metadata":{"method":"GET","path":"/favicon.ico","responseTime":4,"statusCode":404}}
+{"timestamp":"2025-09-18T10:52:41.772Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google/callback?code=4%2F0AVGzR1CEscPV3spHiPQIUQv-oy1YSuDcTUhR8eSvWDCLfcXiZye6PWkJPg_tuEzHPlmD5g&scope=email+profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+openid&authuser=0&prompt=consent"}}
+{"timestamp":"2025-09-18T10:52:41.785Z","level":"INFO","message":"API Request: GET /api/auth/google/callback","metadata":{"method":"GET","path":"/api/auth/google/callback","responseTime":16,"statusCode":404}}
+{"timestamp":"2025-09-18T10:52:41.788Z","level":"INFO","message":"GET /api/auth/google/callback 404 in 5ms"}
+{"timestamp":"2025-09-18T10:52:44.317Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/favicon.ico"}}
+{"timestamp":"2025-09-18T10:52:44.324Z","level":"INFO","message":"API Request: GET /favicon.ico","metadata":{"method":"GET","path":"/favicon.ico","responseTime":7,"statusCode":404}}
+{"timestamp":"2025-09-18T10:57:31.988Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T10:57:32.029Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":42,"statusCode":200}}
+{"timestamp":"2025-09-18T10:57:32.031Z","level":"INFO","message":"GET /api/auth/google 200 in 42ms :: {\"authUrl\":\"https://accounts.google.com/o/o…"}
+{"timestamp":"2025-09-18T10:58:00.106Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google/callback?code=4%2F0AVGzR1Cjvnhik4gn1DQp_dhO0xhoh-Dcnpc-UY5Z6PkoBNm8xmfgDmMscMloTVjR_-ercA&scope=email+profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+openid&authuser=0&prompt=consent"}}
+{"timestamp":"2025-09-18T10:58:00.110Z","level":"INFO","message":"API Request: GET /api/auth/google/callback","metadata":{"method":"GET","path":"/api/auth/google/callback","responseTime":18,"statusCode":404}}
+{"timestamp":"2025-09-18T10:58:00.112Z","level":"INFO","message":"GET /api/auth/google/callback 404 in 4ms"}
+{"timestamp":"2025-09-18T10:58:03.012Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/favicon.ico"}}
+{"timestamp":"2025-09-18T10:58:03.015Z","level":"INFO","message":"API Request: GET /favicon.ico","metadata":{"method":"GET","path":"/favicon.ico","responseTime":3,"statusCode":404}}
+{"timestamp":"2025-09-18T11:10:07.542Z","level":"INFO","message":"Performance middleware configured"}
+{"timestamp":"2025-09-18T11:10:07.570Z","level":"INFO","message":"serving on port 5000"}
+{"timestamp":"2025-09-18T11:10:07.571Z","level":"INFO","message":"Looper server started on port 5000","metadata":{"environment":"development","port":5000,"timestamp":"2025-09-18T11:10:07.571Z"}}
+{"timestamp":"2025-09-18T11:22:10.646Z","level":"INFO","message":"Performance middleware configured"}
+{"timestamp":"2025-09-18T11:22:10.672Z","level":"INFO","message":"serving on port 5000"}
+{"timestamp":"2025-09-18T11:22:10.673Z","level":"INFO","message":"Looper server started on port 5000","metadata":{"environment":"development","port":5000,"timestamp":"2025-09-18T11:22:10.673Z"}}
+{"timestamp":"2025-09-18T11:22:14.673Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T11:22:14.681Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":13,"statusCode":302}}
+{"timestamp":"2025-09-18T11:22:14.684Z","level":"INFO","message":"GET /api/auth/google 302 in 8ms"}
+{"timestamp":"2025-09-18T11:22:23.610Z","level":"INFO","message":">>> Top-level Middleware reached:","metadata":{"method":"GET","url":"/api/auth/google"}}
+{"timestamp":"2025-09-18T11:22:23.613Z","level":"INFO","message":"API Request: GET /google","metadata":{"method":"GET","path":"/google","responseTime":3,"statusCode":302}}
+{"timestamp":"2025-09-18T11:22:23.615Z","level":"INFO","message":"GET /api/auth/google 302 in 3ms"}

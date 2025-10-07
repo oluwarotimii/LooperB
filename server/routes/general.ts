@@ -1,83 +1,29 @@
-import { Router } from 'express';
+import { Router, Response, NextFunction } from 'express';
 import { storage } from '../storage';
-import { authenticateJWT } from '../middleware/auth';
+import { authenticateJWT, AuthenticatedRequest } from '../middleware/auth';
 import { upload, uploadToCloudinary, cloudinary } from '../utils/fileUpload';
 
 const router = Router();
 
-/**
- * @swagger
- * tags:
- *   name: General
- *   description: General utility endpoints
- */
-
-/**
- * @swagger
- * /api/health:
- *   get:
- *     summary: Health check
- *     tags: [General]
- *     responses:
- *       200:
- *         description: API is healthy
- */
 router.get('/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
-/**
- * @swagger
- * /api/dietary-tags:
- *   get:
- *     summary: Get all dietary tags
- *     tags: [General]
- *     responses:
- *       200:
- *         description: A list of dietary tags
- */
-router.get('/dietary-tags', async (req, res) => {
+router.get('/dietary-tags', async (req, res, next: NextFunction) => {
   try {
     const tags = await storage.getDietaryTags();
     res.json(tags);
   } catch (error) {
-    res.status(500).json({ message: "Failed to fetch dietary tags" });
+    next(error);
   }
 });
 
-/**
- * @swagger
- * /api/upload:
- *   post:
- *     summary: Upload a file
- *     tags: [General]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         multipart/form-data:
- *           schema:
- *             type: object
- *             properties:
- *               file:
- *                 type: string
- *                 format: binary
- *               folder:
- *                 type: string
- *               public_id:
- *                 type: string
- *     responses:
- *       200:
- *         description: File uploaded successfully
- */
-router.post('/upload', authenticateJWT, upload.single('file'), async (req: any, res) => {
+router.post('/upload', authenticateJWT, upload.single('file'), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No file uploaded.' });
     }
 
-    // Upload to Cloudinary
     const result = await uploadToCloudinary(req.file.buffer, {
       folder: req.body.folder || 'looper',
       public_id: req.body.public_id
@@ -96,8 +42,7 @@ router.post('/upload', authenticateJWT, upload.single('file'), async (req: any, 
       })
     });
   } catch (error) {
-    console.error('Upload error:', error);
-    res.status(500).json({ message: 'File upload failed' });
+    next(error);
   }
 });
 

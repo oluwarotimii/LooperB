@@ -179,7 +179,7 @@ class Logger {
       const cutoffTime = new Date(Date.now() - hours * 60 * 60 * 1000);
       const logs = this.getRecentLogs(undefined, 10000);
       
-      const stats = {
+      const stats: { [key: string]: any; total: number; error: number; warn: number; info: number; debug: number; timeRange: string; topErrors: string[]; } = {
         total: 0,
         error: 0,
         warn: 0,

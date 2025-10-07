@@ -47,7 +47,7 @@ export class AuthService {
 
     // Send welcome email
     try {
-      await emailService.sendWelcomeEmail(newUser.email, newUser.fullName || 'User');
+      await emailService.sendWelcomeEmail(newUser.email, newUser.fullName ?? 'User');
     } catch (error) {
       console.error('Failed to send welcome email:', error);
       // Don't fail registration if email fails
@@ -118,10 +118,10 @@ export class AuthService {
 
     // Send welcome and business registration emails
     try {
-      await emailService.sendWelcomeEmail(newUser.email, newUser.fullName || 'Business Owner');
+      await emailService.sendWelcomeEmail(newUser.email, newUser.fullName ?? 'Business Owner');
       await emailService.sendBusinessRegistrationEmail(
         newUser.email, 
-        newUser.fullName || 'Business Owner', 
+        newUser.fullName ?? 'Business Owner', 
         business.businessName
       );
     } catch (error) {

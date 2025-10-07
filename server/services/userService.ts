@@ -42,7 +42,7 @@ export class UserService {
   async processReferral(referredUserId: string, referralCode: string): Promise<boolean> {
     try {
       // Find referrer by referral code
-      const referrer = await this.getUserByReferralCode(referralCode);
+      const referrer: User | undefined = await this.getUserByReferralCode(referralCode);
       if (!referrer) return false;
 
       // Create referral record
@@ -67,7 +67,7 @@ export class UserService {
     }
   }
 
-  private async getUserByReferralCode(code: string): Promise<User | null> {
+  private async getUserByReferralCode(code: string): Promise<User | undefined> {
     return await storage.getUserByReferralCode(code);
   }
 

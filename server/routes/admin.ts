@@ -1,29 +1,11 @@
-import type { Express, Router } from 'express';
-import { authenticateJWT, requireRole } from '../middleware/auth';
+import type { Router } from 'express';
+import { authenticateJWT, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { logger, LogLevel } from '../utils/logger';
 import { storage } from '../storage';
-
-/**
- * @swagger
- * tags:
- *   name: Admin
- *   description: Admin-only endpoints for system management
- */
+import { Response, NextFunction } from 'express';
 
 export function registerAdminRoutes(router: Router) {
-  /**
-   * @swagger
-   * /api/admin/system-health:
-   *   get:
-   *     summary: Get system health
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     responses:
-   *       200:
-   *         description: System health status
-   */
-  router.get('/system-health', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.get('/system-health', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const logs = logger.getLogStats(24); // Last 24 hours
       const recentErrors = logger.getRecentLogs(LogLevel.ERROR, 50);
@@ -31,7 +13,7 @@ export function registerAdminRoutes(router: Router) {
       // Database health check
       let dbHealthy = true;
       try {
-        const users = await storage.searchUsers('health-check', {}); // Simple query test
+        await storage.searchUsers('health-check', {}); // Simple query test
       } catch (error) {
         dbHealthy = false;
       }
@@ -58,37 +40,11 @@ export function registerAdminRoutes(router: Router) {
 
       res.json(systemHealth);
     } catch (error) {
-      logger.error('Failed to get system health', error as Error);
-      res.status(500).json({ error: 'Failed to get system health' });
+      next(error);
     }
   });
 
-  /**
-   * @swagger
-   * /api/admin/logs:
-   *   get:
-   *     summary: Get recent application logs
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: query
-   *         name: level
-   *         schema:
-   *           type: string
-   *           enum: [info, warn, error]
-   *         description: Log level to filter by
-   *       - in: query
-   *         name: limit
-   *         schema:
-   *           type: integer
-   *           default: 100
-   *         description: Number of logs to return
-   *     responses:
-   *       200:
-   *         description: A list of recent logs
-   */
-  router.get('/logs', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.get('/logs', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const { level, limit = 100 } = req.query;
       const logs = logger.getRecentLogs(level as LogLevel, parseInt(limit as string));
@@ -99,24 +55,11 @@ export function registerAdminRoutes(router: Router) {
         filters: { level, limit }
       });
     } catch (error) {
-      logger.error('Failed to get logs', error as Error);
-      res.status(500).json({ error: 'Failed to get logs' });
+      next(error);
     }
   });
 
-  /**
-   * @swagger
-   * /api/admin/businesses/pending:
-   *   get:
-   *     summary: Get pending businesses for verification
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     responses:
-   *       200:
-   *         description: A list of pending businesses
-   */
-  router.get('/businesses/pending', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.get('/businesses/pending', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const pendingBusinesses = await storage.searchBusinesses('', { 
         verificationStatus: 'pending' 
@@ -127,42 +70,11 @@ export function registerAdminRoutes(router: Router) {
         total: pendingBusinesses.length
       });
     } catch (error) {
-      logger.error('Failed to get pending businesses', error as Error);
-      res.status(500).json({ error: 'Failed to get pending businesses' });
+      next(error);
     }
   });
 
-  /**
-   * @swagger
-   * /api/admin/businesses/{id}/verify:
-   *   post:
-   *     summary: Verify or reject a business
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: string
-   *         description: The ID of the business to verify
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               approved:
-   *                 type: boolean
-   *               reason:
-   *                 type: string
-   *     responses:
-   *       200:
-   *         description: Business verification status updated successfully
-   */
-  router.post('/businesses/:id/verify', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.post('/businesses/:id/verify', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params;
       const { approved, reason } = req.body;
@@ -172,16 +84,14 @@ export function registerAdminRoutes(router: Router) {
         return res.status(404).json({ error: 'Business not found' });
       }
 
-      // Update verification status
       await storage.updateBusiness(id, {
         verificationStatus: approved ? 'verified' : 'rejected'
       });
 
-      // Log admin action
       logger.info('Business verification status changed', {
         businessId: id,
         approved,
-        adminId: (req as any).user.id,
+        adminId: req.user.id,
         reason
       });
 
@@ -190,62 +100,29 @@ export function registerAdminRoutes(router: Router) {
         message: `Business ${approved ? 'approved' : 'rejected'} successfully` 
       });
     } catch (error) {
-      logger.error('Failed to update business verification', error as Error);
-      res.status(500).json({ error: 'Failed to update business verification' });
+      next(error);
     }
   });
 
-  /**
-   * @swagger
-   * /api/admin/users/stats:
-   *   get:
-   *     summary: Get user statistics
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     responses:
-   *       200:
-   *         description: User statistics
-   */
-  router.get('/users/stats', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.get('/users/stats', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const allUsers = await storage.searchUsers('', {});
       
       const stats = {
         totalUsers: allUsers.length,
-        activeUsers: allUsers.filter(u => u.isVerified).length,
-        businessOwners: allUsers.filter(u => u.role === 'business_owner').length,
-        consumers: allUsers.filter(u => u.role === 'consumer').length,
-        admins: allUsers.filter(u => u.role === 'admin').length
+        activeUsers: allUsers.filter((u: any) => u.isVerified).length,
+        businessOwners: allUsers.filter((u: any) => u.role === 'business_owner').length,
+        consumers: allUsers.filter((u: any) => u.role === 'consumer').length,
+        admins: allUsers.filter((u: any) => u.role === 'admin').length
       };
 
       res.json(stats);
     } catch (error) {
-      logger.error('Failed to get user stats', error as Error);
-      res.status(500).json({ error: 'Failed to get user stats' });
+      next(error);
     }
   });
 
-  /**
-   * @swagger
-   * /api/admin/analytics:
-   *   get:
-   *     summary: Get platform analytics
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: query
-   *         name: period
-   *         schema:
-   *           type: string
-   *           default: 30d
-   *         description: The time period for the analytics
-   *     responses:
-   *       200:
-   *         description: Platform analytics data
-   */
-  router.get('/analytics', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.get('/analytics', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const { period = '30d' } = req.query;
       
@@ -262,8 +139,8 @@ export function registerAdminRoutes(router: Router) {
         },
         listings: {
           total: listings.length,
-          active: listings.filter(l => l.status === 'active').length,
-          expired: listings.filter(l => l.status === 'expired').length
+          active: listings.filter((l: any) => l.status === 'active').length,
+          expired: listings.filter((l: any) => l.status === 'expired').length
         },
         impact: {
           foodSaved: 0, // kg
@@ -272,31 +149,18 @@ export function registerAdminRoutes(router: Router) {
         },
         businesses: {
           total: businesses.length,
-          verified: businesses.filter(b => b.verificationStatus === 'verified').length,
-          active: businesses.filter(b => b.isActive).length
+          verified: businesses.filter((b: any) => b.verificationStatus === 'verified').length,
+          active: businesses.filter((b: any) => b.isActive).length
         }
       };
 
       res.json(analytics);
     } catch (error) {
-      logger.error('Failed to get analytics', error as Error);
-      res.status(500).json({ error: 'Failed to get analytics' });
+      next(error);
     }
   });
 
-  /**
-   * @swagger
-   * /api/admin/reports:
-   *   get:
-   *     summary: Get content moderation reports
-   *     tags: [Admin]
-   *     security:
-   *       - bearerAuth: []
-   *     responses:
-   *       200:
-   *         description: A list of content moderation reports
-   */
-  router.get('/reports', authenticateJWT, requireRole('admin'), async (req, res) => {
+  router.get('/reports', authenticateJWT, requireRole(['admin']), async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const reports: any[] = []; // Would implement reporting system in storage layer
 
@@ -305,8 +169,7 @@ export function registerAdminRoutes(router: Router) {
         total: reports.length
       });
     } catch (error) {
-      logger.error('Failed to get reports', error as Error);
-      res.status(500).json({ error: 'Failed to get reports' });
+      next(error);
     }
   });
 }

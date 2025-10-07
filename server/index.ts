@@ -3,7 +3,8 @@ dotenv.config();
 
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
-import { setupPerformanceMiddleware, errorHandler } from "./middleware/performance";
+import { setupPerformanceMiddleware } from "./middleware/performance";
+import { errorHandler } from "./middleware/errorHandler";
 import { backgroundJobService } from "./services/backgroundJobs";
 import { logger } from "./utils/logger";
 

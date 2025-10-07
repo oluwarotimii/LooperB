@@ -158,7 +158,7 @@ export class BackgroundJobService {
         // Get orders for yesterday
         const orders = await storage.getOrdersByBusiness(business.id);
         const yesterdayOrders = orders.filter(order => {
-          const orderDate = new Date(order.createdAt);
+          const orderDate = order.createdAt ? new Date(order.createdAt) : new Date();
           return orderDate >= yesterday && orderDate <= endOfYesterday;
         });
 

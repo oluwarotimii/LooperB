@@ -1,7 +1,9 @@
 import { storage } from "../storage";
-import { paymentService } from "./paymentService";
+import { PaymentService } from "./paymentService";
 import { notificationService } from "./notificationService";
 import type { WalletTransaction } from "@shared/schema";
+
+const paymentService = new PaymentService();
 
 export class WalletService {
   async getBalance(userId: string): Promise<number> {
@@ -30,9 +32,9 @@ export class WalletService {
       type,
       source,
       description,
-      orderId,
+      orderId: orderId ?? null,
       balanceAfter: user.walletBalance,
-      reference: this.generateTransactionReference(),
+      reference: this.generateTransactionReference() ?? null,
     });
 
     // Send notification for significant transactions

@@ -1,20 +1,20 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 import { storage } from '../storage';
-import { logger } from '../utils/logger'; // Import the logger
+import { logger } from '../utils/logger';
+import { User } from '../../shared/schema';
 
-export interface AuthRequest extends Request {
-  user?: any;
-  userId?: string;
+export interface AuthenticatedRequest extends Request {
+  user: User;
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
 
-export const authenticateJWT = async (req: AuthRequest, res: Response, next: NextFunction) => {
+export const authenticateJWT = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    logger.info('AuthMiddleware: authenticateJWT entered'); // Added this line
+    logger.info('AuthMiddleware: authenticateJWT entered');
     const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    const token = authHeader && authHeader.split(' ')[1];
 
     logger.info('AuthMiddleware: Received token:', { token });
 
@@ -34,11 +34,10 @@ export const authenticateJWT = async (req: AuthRequest, res: Response, next: Nex
     }
 
     req.user = user;
-    req.userId = user.id;
-    logger.info('AuthMiddleware: req.userId set to:', { userId: req.userId });
+    logger.info('AuthMiddleware: req.user set to:', { userId: req.user.id });
     next();
   } catch (error) {
-    logger.error('AuthMiddleware: Token verification failed or early error:', error);
+    logger.error('AuthMiddleware: Token verification failed or early error:', error as Error);
     return res.status(403).json({ error: 'Invalid or expired token' });
   }
 };
@@ -71,10 +70,9 @@ export const verifyRefreshToken = (token: string) => {
   }
 };
 
-// Middleware to check if user has access to business
-export const requireBusinessAccess = async (req: AuthRequest, res: Response, next: NextFunction) => {
+export const requireBusinessAccess = async (req: Request, res: Response, next: NextFunction) => {
   const { businessId } = req.params;
-  const userId = req.userId;
+  const userId = req.user?.id;
 
   if (!userId || !businessId) {
     return res.status(400).json({ error: 'Missing user or business ID' });
@@ -91,12 +89,11 @@ export const requireBusinessAccess = async (req: AuthRequest, res: Response, nex
   }
 };
 
-// Role-based authorization middleware
 export const requireRole = (roles: string[]) => {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     const userRole = req.user?.role;
     
-    if (!roles.includes(userRole)) {
+    if (!userRole || !roles.includes(userRole)) {
       return res.status(403).json({ error: 'Insufficient permissions' });
     }
     

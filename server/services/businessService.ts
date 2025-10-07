@@ -33,7 +33,7 @@ export class BusinessService {
       if (user) {
         await emailService.sendBusinessRegistrationEmail(
           user.email, 
-          user.fullName || 'Business Owner', 
+          user.fullName ?? 'Business Owner', 
           business.businessName
         );
       }

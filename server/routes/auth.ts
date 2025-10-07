@@ -1,429 +1,139 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { authService } from '../services/authService';
 import { authenticateJWT } from '../middleware/auth';
 import { getGoogleAuthURL } from '../auth/googleAuth';
-import { z } from 'zod';
+import { validate } from '../middleware/validation';
+import { 
+  registerSchema, 
+  businessRegisterSchema, 
+  loginSchema, 
+  refreshTokenSchema, 
+  resetPasswordSchema 
+} from '../../shared/validationSchemas';
 
 const router = Router();
 
-// Validation schemas
-const registerSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-  fullName: z.string().min(2),
-  phone: z.string().optional(),
-});
-
-const businessRegisterSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-  fullName: z.string().min(2),
-  phone: z.string().optional(),
-  businessName: z.string().min(2),
-  businessType: z.enum(['restaurant', 'hotel', 'bakery', 'supermarket', 'cafe', 'caterer']),
-  address: z.string().min(5),
-  description: z.string().optional(),
-});
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string(),
-});
-
-const refreshTokenSchema = z.object({
-  refreshToken: z.string(),
-});
-
-const resetPasswordSchema = z.object({
-  token: z.string(),
-  newPassword: z.string().min(8),
-});
-
 /**
- * @swagger
- * /api/auth/register:
- *   post:
- *     summary: Register a new consumer user
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *               - password
- *               - fullName
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *               password:
- *                 type: string
- *                 minLength: 8
- *               fullName:
- *                 type: string
- *                 minLength: 2
- *               phone:
- *                 type: string
- *     responses:
- *       201:
- *         description: User registered successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 user:
- *                   $ref: '#/components/schemas/User'
- *                 tokens:
- *                   $ref: '#/components/schemas/Tokens'
- *       400:
- *         description: Validation error or user already exists
+ * User Registration
  */
-router.post('/register', async (req, res) => {
+router.post('/register', validate(registerSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const validatedData = registerSchema.parse(req.body);
-    const result = await authService.register(validatedData);
+    const result = await authService.register(req.body);
     res.status(201).json(result);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'Validation error', details: error.errors });
-    }
-    res.status(400).json({ error: (error as Error).message });
+    next(error);
+  }
+});
+
+router.post('/register-business', validate(businessRegisterSchema), async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await authService.registerBusinessOwner(req.body);
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
   }
 });
 
 /**
- * @swagger
- * /api/auth/register-business:
- *   post:
- *     summary: Register a new business owner with business
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *               - password
- *               - fullName
- *               - businessName
- *               - businessType
- *               - address
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *               password:
- *                 type: string
- *                 minLength: 8
- *               fullName:
- *                 type: string
- *                 minLength: 2
- *               phone:
- *                 type: string
- *               businessName:
- *                 type: string
- *                 minLength: 2
- *               businessType:
- *                 type: string
- *                 enum: [restaurant, hotel, bakery, supermarket, cafe, caterer]
- *               address:
- *                 type: string
- *                 minLength: 5
- *               description:
- *                 type: string
- *     responses:
- *       201:
- *         description: Business owner registered successfully
- *       400:
- *         description: Validation error or user already exists
+ * Local Auth
  */
-router.post('/register-business', async (req, res) => {
+router.post('/login', validate(loginSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const validatedData = businessRegisterSchema.parse(req.body);
-    const result = await authService.registerBusinessOwner(validatedData);
-    res.status(201).json(result);
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'Validation error', details: error.errors });
-    }
-    res.status(400).json({ error: (error as Error).message });
-  }
-});
-
-/**
- * @swagger
- * /api/auth/login:
- *   post:
- *     summary: Login user
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *               - password
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *               password:
- *                 type: string
- *     responses:
- *       200:
- *         description: Login successful
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 user:
- *                   $ref: '#/components/schemas/User'
- *                 tokens:
- *                   $ref: '#/components/schemas/Tokens'
- *       401:
- *         description: Invalid credentials
- */
-router.post('/login', async (req, res) => {
-  try {
-    const { email, password } = loginSchema.parse(req.body);
+    const { email, password } = req.body;
     const result = await authService.login(email, password);
     res.json(result);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'Validation error', details: error.errors });
-    }
-    res.status(401).json({ error: (error as Error).message });
+    next(error);
   }
 });
 
-/**
- * @swagger
- * /api/auth/refresh:
- *   post:
- *     summary: Refresh access token
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - refreshToken
- *             properties:
- *               refreshToken:
- *                 type: string
- *     responses:
- *       200:
- *         description: Token refreshed successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Tokens'
- *       401:
- *         description: Invalid refresh token
- */
-router.post('/refresh', async (req, res) => {
+router.post('/refresh', validate(refreshTokenSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { refreshToken } = refreshTokenSchema.parse(req.body);
+    const { refreshToken } = req.body;
     const tokens = await authService.refreshToken(refreshToken);
     res.json(tokens);
   } catch (error) {
-    res.status(401).json({ error: (error as Error).message });
+    next(error);
   }
 });
 
-/**
- * @swagger
- * /api/auth/logout:
- *   post:
- *     summary: Logout user
- *     tags: [Authentication]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Logout successful
- *       401:
- *         description: Unauthorized
- */
-router.post('/logout', authenticateJWT, async (req: any, res) => {
+router.post('/logout', authenticateJWT, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await authService.logout(req.userId);
+    await authService.logout(req.user.id);
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
     res.json({ message: 'Logout successful' });
   } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
+    next(error);
   }
 });
 
 /**
- * @swagger
- * /api/auth/google:
- *   get:
- *     summary: Get Google OAuth URL
- *     tags: [Authentication]
- *     responses:
- *       200:
- *         description: Google OAuth URL
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 authUrl:
- *                   type: string
+ * Google OAuth
  */
-router.get('/google', (req, res) => {
+router.get('/google', (req: Request, res: Response) => {
+  // Redirect user straight to Google
   const authUrl = getGoogleAuthURL();
-  res.json({ authUrl });
+  res.redirect(authUrl);
 });
 
-/**
- * @swagger
- * /api/auth/google/callback:
- *   post:
- *     summary: Google OAuth callback
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - code
- *             properties:
- *               code:
- *                 type: string
- *     responses:
- *       200:
- *         description: Google authentication successful
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 user:
- *                   $ref: '#/components/schemas/User'
- *                 tokens:
- *                   $ref: '#/components/schemas/Tokens'
- *       400:
- *         description: Google authentication failed
- */
-router.post('/google/callback', async (req, res) => {
+router.get('/google/callback', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { code } = req.body;
-    if (!code) {
+    const { code } = req.query;
+    if (!code || typeof code !== 'string') {
       return res.status(400).json({ error: 'Authorization code required' });
     }
 
     const result = await authService.authenticateWithGoogle(code);
-    res.json(result);
+
+    // Set tokens in secure cookies (better than query params)
+    res.cookie('accessToken', result.tokens.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 1000 * 60 * 15, // 15 min
+    });
+    res.cookie('refreshToken', result.tokens.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    });
+
+    // Redirect back to frontend
+    res.redirect(`${process.env.FRONTEND_URL}/auth/success`);
   } catch (error) {
-    res.status(400).json({ error: (error as Error).message });
+    next(error);
   }
 });
 
 /**
- * @swagger
- * /api/auth/forgot-password:
- *   post:
- *     summary: Request password reset
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *     responses:
- *       200:
- *         description: Password reset email sent (if email exists)
+ * Password Reset
  */
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email } = req.body;
     const result = await authService.requestPasswordReset(email);
     res.json(result);
   } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
+    next(error);
   }
 });
 
-/**
- * @swagger
- * /api/auth/reset-password:
- *   post:
- *     summary: Reset password
- *     tags: [Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - token
- *               - newPassword
- *             properties:
- *               token:
- *                 type: string
- *               newPassword:
- *                 type: string
- *                 minLength: 8
- *     responses:
- *       200:
- *         description: Password reset successful
- *       400:
- *         description: Invalid or expired token
- */
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', validate(resetPasswordSchema), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { token, newPassword } = resetPasswordSchema.parse(req.body);
+    const { token, newPassword } = req.body;
     const result = await authService.resetPassword(token, newPassword);
     res.json(result);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'Validation error', details: error.errors });
-    }
-    res.status(400).json({ error: (error as Error).message });
+    next(error);
   }
 });
 
 /**
- * @swagger
- * /api/auth/me:
- *   get:
- *     summary: Get current user profile
- *     tags: [Authentication]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Current user profile
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/User'
- *       401:
- *         description: Unauthorized
+ * Current User
  */
-router.get('/me', authenticateJWT, async (req: any, res) => {
+router.get('/me', authenticateJWT, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
     res.json({
@@ -437,7 +147,7 @@ router.get('/me', authenticateJWT, async (req: any, res) => {
       totalMealsRescued: user.totalMealsRescued,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
+    next(error);
   }
 });
 

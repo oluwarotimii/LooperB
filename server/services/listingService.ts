@@ -122,13 +122,13 @@ export class ListingService {
     if (updates.originalPrice || updates.quantity || updates.minQuantityForDiscount || updates.bulkDiscountPercentage || updates.pickupWindowEnd) {
       const existingListing = await this.storage.getFoodListing(listingId);
       if (existingListing) {
-        const newOriginalPrice = parseFloat(updates.originalPrice?.toString() || existingListing.originalPrice);
-        const newDiscountedPrice = parseFloat(updates.discountedPrice?.toString() || existingListing.discountedPrice);
-        const newQuantity = updates.quantity || existingListing.quantity;
-        const newMinQuantityForDiscount = updates.minQuantityForDiscount || existingListing.minQuantityForDiscount;
-        const newBulkDiscountPercentage = parseFloat(updates.bulkDiscountPercentage?.toString() || existingListing.bulkDiscountPercentage);
-        const newPickupWindowEnd = new Date(updates.pickupWindowEnd?.toString() || existingListing.pickupWindowEnd);
-        const newPeakPricingRules = updates.peakPricingRules || existingListing.peakPricingRules;
+        const newOriginalPrice = parseFloat(updates.originalPrice?.toString() ?? existingListing.originalPrice?.toString() ?? "0");
+        const newDiscountedPrice = parseFloat(updates.discountedPrice?.toString() ?? existingListing.discountedPrice?.toString() ?? "0");
+        const newQuantity = updates.quantity ?? existingListing.quantity;
+        const newMinQuantityForDiscount = updates.minQuantityForDiscount ?? existingListing.minQuantityForDiscount;
+        const newBulkDiscountPercentage = parseFloat(updates.bulkDiscountPercentage?.toString() ?? existingListing.bulkDiscountPercentage?.toString() ?? "0");
+        const newPickupWindowEnd = new Date(updates.pickupWindowEnd?.toString() ?? existingListing.pickupWindowEnd?.toString() ?? new Date());
+        const newPeakPricingRules = updates.peakPricingRules ?? existingListing.peakPricingRules;
 
         const calculatedDiscountedPrice = this.calculateDynamicPrice(
           newOriginalPrice,
@@ -269,12 +269,12 @@ export class ListingService {
   private sortListings(listings: FoodListing[], sortBy: string): FoodListing[] {
     switch (sortBy) {
       case 'price':
-        return listings.sort((a, b) => 
+        return listings.sort((a: FoodListing, b: FoodListing) => 
           parseFloat(a.discountedPrice) - parseFloat(b.discountedPrice)
         );
       
       case 'expiry':
-        return listings.sort((a, b) => 
+        return listings.sort((a: FoodListing, b: FoodListing) => 
           new Date(a.pickupWindowEnd).getTime() - new Date(b.pickupWindowEnd).getTime()
         );
       

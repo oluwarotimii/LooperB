@@ -32,34 +32,7 @@ export class EmailService {
     }
   }
 
-  async sendBusinessRegistrationEmail(to: string, fullName: string, businessName: string): Promise<void> {
-    try {
-      await resend.emails.send({
-        from: this.fromEmail,
-        to,
-        subject: 'Business Registration Received - Looper',
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1 style="color: #2D5016;">Business Registration Received!</h1>
-            <p>Hello ${fullName},</p>
-            <p>Thank you for registering your business "${businessName}" with Looper!</p>
-            <p>Your business registration is now under review. You'll receive another email within 24-48 hours with the verification status.</p>
-            <p>While you wait, you can:</p>
-            <ul>
-              <li>Complete your business profile</li>
-              <li>Upload your business logo</li>
-              <li>Set up your opening hours</li>
-            </ul>
-            <p><a href="${process.env.FRONTEND_URL}/business/dashboard" style="background-color: #2D5016; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Access Business Dashboard</a></p>
-            <p>Welcome to the food waste reduction movement!<br>The Looper Team</p>
-          </div>
-        `
-      });
-    } catch (error) {
-      console.error('Failed to send business registration email:', error);
-      throw new Error('Email service unavailable');
-    }
-  }
+  
 
   async sendBusinessVerificationEmail(to: string, businessName: string, approved: boolean, reason?: string): Promise<void> {
     try {

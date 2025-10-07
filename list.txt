@@ -1,0 +1,50 @@
+mindmap
+  root((Looper Features))
+    Authentication & Users
+      Register/Login
+      JWT + Refresh
+      Profile Management
+      Favorites & Referrals
+      Impact Stats
+    Business Management
+      Register Business
+      Verification
+      Manage Profile
+      Reviews
+      Analytics
+    Food Listings
+      CRUD Listings
+      Categories & Allergens
+      Pricing & Discounts
+      Availability & Pickup Windows
+      Search & Filters
+    Orders & Fulfillment
+      Order Lifecycle
+      QR Verification
+      Real-time Updates
+    Payments & Wallet
+      Paystack Integration
+      Wallet Transactions
+      Refunds
+      Hybrid Payments
+    Messaging & Notifications
+      Real-time Chat
+      Order Updates
+      Push Notifications
+      Presence & Typing
+    Reviews & Ratings
+      Verified Reviews
+      Ratings Aggregation
+    Impact Tracking
+      CO₂ Saved
+      Meals Rescued
+      Water Saved
+    Admin & Security
+      Role-based Access
+      Monitoring
+      Alerts
+    Deployment & Scaling
+      Stateless Services
+      CDN + Caching
+      Read Replicas
+      Multi-region (Future)

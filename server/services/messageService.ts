@@ -3,7 +3,7 @@ import { notificationService } from "./notificationService";
 import type { Message, InsertMessage } from "@shared/schema";
 
 export class MessageService {
-  async createMessage(senderId: string, messageData: InsertMessage): Promise<Message> {
+  async createMessage(senderId: string, messageData: Omit<InsertMessage, 'senderId'>): Promise<Message> {
     const message = await storage.createMessage({
       ...messageData,
       senderId,
